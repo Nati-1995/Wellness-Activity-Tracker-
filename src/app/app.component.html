@@ -1,0 +1,25 @@
+<header class="app-header">
+    <div class="header-content">
+        <a routerLink="/" class="logo-link">
+            <img src="assets/logo.png" alt="ADU" class="logo-img">
+            <span class="logo-text">Activity 
+and Infrastructure companion</span>
+        </a>
+        <button class="hamburger" [class.active]="menuOpen" (click)="toggleMenu(); $event.stopPropagation()">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="main-nav" [class.open]="menuOpen">
+            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+            <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+            <a routerLink="/activities" routerLinkActive="active">Activities</a>
+            <a routerLink="/map" routerLinkActive="active">Map</a>
+            <a routerLink="/sensors" routerLinkActive="active">Sensors</a>
+            <a routerLink="/history" routerLinkActive="active">History</a>
+        </nav>
+    </div>
+</header>
+<main class="app-main">
+    <router-outlet></router-outlet>
+</main>
+
+<!-- wellness-sync-m8gzgl -->
