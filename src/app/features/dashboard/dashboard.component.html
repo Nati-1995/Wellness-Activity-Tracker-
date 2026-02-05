@@ -1,0 +1,64 @@
+<m-container>
+    <div class="dashboard-page">
+        <div class="page-header">
+            <h1>Activity Dashboard</h1>
+            <p>Track your daily and weekly productivity patterns</p>
+        </div>
+        <div class="dashboard-grid">
+            <m-card class="status-card">
+                <h3>Today's Status</h3>
+                <m-result-box [value]="todaySummary.status"
+                    [style.color]="getStatusColor(todaySummary.status)"></m-result-box>
+                <div class="summary-stats">
+                    <div class="stat"><span class="stat-value">{{ todaySummary.totalDuration }}</span><span
+                            class="stat-label">Minutes Active</span></div>
+                    <div class="stat"><span class="stat-value">{{ todaySummary.activityCount }}</span><span
+                            class="stat-label">Activities</span></div>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-label"><span>Daily Goal: 240 min</span><span>{{ todaySummary.totalDuration
+                            }}/240 min</span></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" [style.width.%]="getProgressWidth()"
+                            [style.background]="getStatusColor(todaySummary.status)"></div>
+                    </div>
+                </div>
+            </m-card>
+            <m-card class="weekly-card">
+                <h3>Weekly Overview</h3>
+                <div class="weekly-chart">
+                    <div *ngFor="let day of weeklyData" class="chart-bar">
+                        <div class="bar-container">
+                            <div class="bar" [style.height.%]="getBarHeight(day.duration)"
+                                [style.background]="getStatusColor(day.status)"></div>
+                        </div>
+                        <div class="bar-label">{{ getDayName(day.date) }}</div>
+                        <div class="bar-value">{{ day.duration }}m</div>
+                    </div>
+                </div>
+                <div class="legend">
+                    <div class="legend-item"><span class="legend-dot" style="background: #f59e0b"></span> Low
+                        Utilization</div>
+                    <div class="legend-item"><span class="legend-dot" style="background: #22c55e"></span> Normal</div>
+                    <div class="legend-item"><span class="legend-dot" style="background: #ef4444"></span> Overloaded
+                    </div>
+                </div>
+            </m-card>
+        </div>
+        <m-card class="activities-card">
+            <h3>Today's Activities</h3>
+            <div class="activities-list">
+                <div *ngFor="let a of todayActivities" class="activity-item">
+                    <span class="activity-icon">{{ getActivityIcon(a.type) }}</span>
+                    <div class="activity-info">
+                        <div class="activity-type">{{ a.type }}</div>
+                        <div class="activity-time">{{ a.startTime }} - {{ a.getEndTime() }}</div>
+                    </div>
+                    <span class="activity-duration">{{ a.duration }} min</span>
+                </div>
+                <div *ngIf="todayActivities.length === 0" class="no-activities">No activities logged today</div>
+            </div>
+        </m-card>
+    </div>
+</m-container>
+<!-- wellness-sync-zqu7fe -->
