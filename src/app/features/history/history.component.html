@@ -1,0 +1,98 @@
+<m-container>
+    <div class="history-page">
+        <div class="page-header">
+            <h1>History & Reports</h1>
+            <button class="export-btn" (click)="exportData()">Export Data</button>
+        </div>
+        <m-aha *ngIf="showAlert" [type]="alertType">{{ alertMessage }}</m-aha>
+        <div class="tabs">
+            <button class="tab" [class.active]="activeTab === 'activities'" (click)="activeTab = 'activities'">Activity
+                History</button>
+            <button class="tab" [class.active]="activeTab === 'errors'" (click)="activeTab = 'errors'">Errors &
+                Warnings</button>
+            <button class="tab" [class.active]="activeTab === 'summary'"
+                (click)="activeTab = 'summary'">Summary</button>
+        </div>
+        <div class="filters" *ngIf="activeTab === 'activities'">
+            <div class="date-filters">
+                <div class="filter-group">
+                    <label>From</label>
+                    <input type="date" [(ngModel)]="startDate" (change)="filterActivities()">
+                </div>
+                <div class="filter-group">
+                    <label>To</label>
+                    <input type="date" [(ngModel)]="endDate" (change)="filterActivities()">
+                </div>
+            </div>
+            <m-search-button (search)="onSearch($event)"></m-search-button>
+        </div>
+        <div class="tab-content" *ngIf="activeTab === 'activities'">
+            <div class="activities-list">
+                <div *ngFor="let a of filteredActivities" class="activity-row">
+                    <span class="activity-icon">{{ getActivityIcon(a.type) }}</span>
+                    <div class="activity-details">
+                        <div class="activity-type">{{ a.type }}</div>
+                        <div class="activity-meta">{{ a.date }} | {{ a.startTime }} | {{ a.duration }} min</div>
+                    </div>
+                    <span class="auto-badge" *ngIf="a.isAutoDetected">Auto</span>
+                    <button class="delete-btn" (click)="deleteActivity(a.id)">Delete</button>
+                </div>
+                <div *ngIf="filteredActivities.length === 0" class="no-data">No activities found</div>
+            </div>
+        </div>
+        <div class="tab-content" *ngIf="activeTab === 'errors'">
+            <div class="errors-list">
+                <div *ngFor="let e of errorsWarnings" class="error-row">
+                    <span class="error-badge" [style.background]="getErrorTypeColor(e.type)">{{ e.type }}</span>
+                    <div class="error-details">
+                        <div class="error-category">{{ e.category }}</div>
+                        <div class="error-message">{{ e.description }}</div>
+                        <div class="error-date">{{ e.dateTime }}</div>
+                    </div>
+                </div>
+                <div *ngIf="errorsWarnings.length === 0" class="no-data">No errors or warnings</div>
+            </div>
+        </div>
+        <div class="tab-content" *ngIf="activeTab === 'summary'">
+            <div class="summary-cards">
+                <m-card>
+                    <div class="summary-item">
+                        <div class="summary-value">{{ summary.totalActivities }}</div>
+                        <div class="summary-label">Total Activities</div>
+                    </div>
+                </m-card>
+                <m-card>
+                    <div class="summary-item">
+                        <div class="summary-value">{{ summary.totalDuration }}</div>
+                        <div class="summary-label">Total Minutes</div>
+                    </div>
+                </m-card>
+                <m-card>
+                    <div class="summary-item">
+                        <div class="summary-value">{{ summary.avgDuration }}</div>
+                        <div class="summary-label">Avg Duration (min)</div>
+                    </div>
+                </m-card>
+                <m-card>
+                    <div class="summary-item">
+                        <div class="summary-value">{{ summary.mostCommon }}</div>
+                        <div class="summary-label">Most Common</div>
+                    </div>
+                </m-card>
+                <m-card>
+                    <div class="summary-item">
+                        <div class="summary-value error-color">{{ summary.errorCount }}</div>
+                        <div class="summary-label">Errors</div>
+                    </div>
+                </m-card>
+                <m-card>
+                    <div class="summary-item">
+                        <div class="summary-value warning-color">{{ summary.warningCount }}</div>
+                        <div class="summary-label">Warnings</div>
+                    </div>
+                </m-card>
+            </div>
+        </div>
+    </div>
+</m-container>
+<!-- wellness-sync-66nb9p -->
