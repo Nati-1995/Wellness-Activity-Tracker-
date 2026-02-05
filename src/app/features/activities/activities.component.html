@@ -1,0 +1,130 @@
+<m-container>
+    <div class="activities-page">
+        <div class="page-header">
+            <h1>Activity Management</h1>
+            <button class="add-btn" (click)="openAddModal()" [disabled]="isAutoTracking">Add Activity</button>
+        </div>
+        <m-aha *ngIf="showAlert" [type]="alertType">{{ alertMessage }}</m-aha>
+        <div *ngIf="isAutoTracking" class="tracking-notice">Auto-tracking is active. Manual entry is disabled.</div>
+        <div class="search-section">
+            <m-search-button (search)="onSearch($event)"></m-search-button>
+        </div>
+
+        <!-- FEATURE 6: Errors and Warnings Table -->
+        <div class="errors-warnings-section" *ngIf="errorsWarnings.length > 0">
+            <div class="section-header" (click)="toggleErrorsWarnings()">
+                <h3>
+                    <span class="icon">⚠️</span> Errors & Warnings
+                    <span class="badge" [class.badge-error]="getErrorCount() > 0"
+                        [class.badge-warning]="getWarningCount() > 0">
+                        {{ errorsWarnings.length }}
+                    </span>
+                </h3>
+                <button class="btn-toggle">{{ showErrorsWarnings ? '▼' : '▶' }}</button>
+            </div>
+
+            <div *ngIf="showErrorsWarnings" class="errors-table-container">
+                <table class="errors-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Activity</th>
+                            <th>Date/Time</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let ew of errorsWarnings" [class.row-error]="ew.type === 'Error'"
+                            [class.row-warning]="ew.type === 'Warning'">
+                            <td>
+                                <span [ngClass]="getErrorWarningClass(ew.type)" class="type-badge">
+                                    {{ ew.type }}
+                                </span>
+                            </td>
+                            <td><strong>{{ ew.category }}</strong></td>
+                            <td>{{ ew.activityName }}</td>
+                            <td class="text-small">{{ ew.dateTime }}</td>
+                            <td class="description-cell">{{ ew.description }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="errors-footer">
+                    <div class="errors-summary">
+                        <span class="summary-item error">
+                            <span class="dot error"></span> {{ getErrorCount() }} Errors
+                        </span>
+                        <span class="summary-item warning">
+                            <span class="dot warning"></span> {{ getWarningCount() }} Warnings
+                        </span>
+                    </div>
+                    <button class="btn-clear" (click)="clearErrorsWarnings()">
+                        Clear All
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="activities-grid">
+            <div *ngFor="let a of filteredActivities" class="activity-card" (click)="openEditModal(a)">
+                <div class="card-header">
+                    <span class="activity-icon">{{ getActivityIcon(a.type) }}</span>
+                    <span class="auto-badge" *ngIf="a.isAutoDetected">Auto</span>
+                </div>
+                <div class="card-body">
+                    <h3>{{ a.type }}</h3>
+                    <p class="activity-date">{{ a.date }}</p>
+                    <p class="activity-time">{{ a.startTime }} - {{ a.getEndTime() }}</p>
+                    <p class="activity-duration">{{ a.duration }} minutes</p>
+                </div>
+                <div class="card-actions">
+                    <button class="edit-btn" (click)="openEditModal(a); $event.stopPropagation()">Edit</button>
+                    <button class="delete-btn" (click)="deleteActivity(a); $event.stopPropagation()">Delete</button>
+                </div>
+            </div>
+            <div *ngIf="filteredActivities.length === 0" class="no-activities">No activities found. Click "Add Activity"
+                to create one.</div>
+        </div>
+        <div *ngIf="showModal" class="modal-overlay" (click)="closeModal()">
+            <div class="modal-content" (click)="$event.stopPropagation()">
+                <h2>{{ editMode ? 'Edit Activity' : 'Add New Activity' }}</h2>
+                <div class="form-group">
+                    <label>Activity Type</label>
+                    <select [(ngModel)]="currentActivity.type">
+                        <option value="">Select type</option>
+                        <option *ngFor="let t of activityTypes" [value]="t">{{ t }}</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" [(ngModel)]="currentActivity.date">
+                    </div>
+                    <div class="form-group">
+                        <label>Start Time</label>
+                        <input type="time" [(ngModel)]="currentActivity.startTime">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Duration (minutes)</label>
+                    <input type="number" [(ngModel)]="currentActivity.duration" min="1" max="360">
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea [(ngModel)]="currentActivity.notes" rows="3" placeholder="Optional notes"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <div class="location-display">{{ currentActivity.latitude.toFixed(4) }}, {{
+                        currentActivity.longitude.toFixed(4) }}</div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+                    <button class="btn-save" (click)="saveActivity()">{{ editMode ? 'Update' : 'Save' }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</m-container>
+<!-- wellness-sync-k28r1g -->
