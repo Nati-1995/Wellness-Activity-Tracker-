@@ -1,0 +1,194 @@
+<m-container>
+    <div class="sensors-page">
+        <div class="page-header">
+            <h1>Sensor Monitoring</h1>
+            <p>Real-time motion detection and automatic activity tracking</p>
+        </div>
+
+        <m-aha *ngIf="showAlert" [type]="alertType">{{ alertMessage }}</m-aha>
+
+        <div class="tracking-banner" *ngIf="isTracking" [class.auto]="isAutoTracking">
+            <div class="banner-content">
+                <div class="banner-icon">
+                    <i class="fas fa-circle-notch fa-spin"></i>
+                </div>
+                <div class="banner-info">
+                    <span class="banner-title">{{ isAutoTracking ? 'Auto-Tracking Active' : 'Manual Tracking Active'
+                        }}</span>
+                    <span class="banner-subtitle">{{ selectedActivityType }} - {{ formatDuration(trackingDuration)
+                        }}</span>
+                </div>
+                <div class="banner-warning" *ngIf="thresholdExceeded">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Threshold Exceeded!</span>
+                </div>
+            </div>
+            <button class="stop-tracking-btn" (click)="stopTracking()">
+                <i class="fas fa-stop"></i> Stop & Log
+            </button>
+        </div>
+
+        <div class="disabled-overlay" *ngIf="isAutoTracking">
+            <div class="disabled-message">
+                <i class="fas fa-lock"></i>
+                <p>Manual controls disabled during auto-tracking</p>
+            </div>
+        </div>
+
+        <div class="sensors-grid">
+            <m-card>
+                <div class="card-header">
+                    <h3><i class="fas fa-running"></i> Motion Sensor</h3>
+                    <span class="motion-status" [style.color]="getMotionStatusColor()">{{ getMotionStatusText()
+                        }}</span>
+                </div>
+                <div class="sensor-visual">
+                    <m-analog-output [Level]="getMotionLevelPercent().toString()" [Type]="'motor'"></m-analog-output>
+                </div>
+                <div class="motion-indicator">
+                    <div class="motion-bar">
+                        <div class="motion-fill" [style.width.%]="getMotionLevelPercent()"
+                            [style.background]="getMotionStatusColor()"></div>
+                    </div>
+                    <span class="motion-value">{{ (motionLevel * 100).toFixed(0) }}%</span>
+                </div>
+                <div class="sensor-data">
+                    <div class="data-row">
+                        <span class="data-label">X-Axis:</span>
+                        <span class="data-value">{{ accelerometerData.x.toFixed(3) }} m/s²</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Y-Axis:</span>
+                        <span class="data-value">{{ accelerometerData.y.toFixed(3) }} m/s²</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Z-Axis:</span>
+                        <span class="data-value">{{ accelerometerData.z.toFixed(3) }} m/s²</span>
+                    </div>
+                </div>
+                <div class="threshold-info">
+                    <span>Motion Threshold: {{ motionThreshold }}</span>
+                    <span class="threshold-status" [class.exceeded]="motionLevel > motionThreshold">
+                        {{ motionLevel > motionThreshold ? 'Exceeded' : 'Normal' }}
+                    </span>
+                </div>
+            </m-card>
+
+            <m-card>
+                <div class="card-header">
+                    <h3><i class="fas fa-map-marker-alt"></i> GPS Location</h3>
+                    <span class="gps-status" [class.active]="isTracking">
+                        <i class="fas fa-satellite-dish"></i>
+                        {{ isTracking ? 'Tracking' : 'Ready' }}
+                    </span>
+                </div>
+                <div class="gps-display">
+                    <div class="gps-icon">
+                        <i class="fas fa-location-arrow" [class.tracking]="isTracking"></i>
+                    </div>
+                    <div class="gps-coords">
+                        <div class="coord-row">
+                            <span class="coord-label">Latitude:</span>
+                            <span class="coord-value">{{ gpsLocation.lat.toFixed(6) }}°</span>
+                        </div>
+                        <div class="coord-row">
+                            <span class="coord-label">Longitude:</span>
+                            <span class="coord-value">{{ gpsLocation.lng.toFixed(6) }}°</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gps-accuracy">
+                    <i class="fas fa-signal"></i>
+                    <span>Signal: Strong</span>
+                </div>
+            </m-card>
+
+            <m-card>
+                <div class="card-header">
+                    <h3><i class="fas fa-camera"></i> Camera</h3>
+                </div>
+                <div class="camera-section">
+                    <div class="camera-preview" *ngIf="capturedPhoto">
+                        <img [src]="capturedPhoto" alt="Captured photo">
+                        <button class="remove-photo" (click)="capturedPhoto = null">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="camera-placeholder" *ngIf="!capturedPhoto">
+                        <i class="fas fa-camera"></i>
+                        <p>No photo captured</p>
+                    </div>
+                    <button class="capture-btn" (click)="capturePhoto()" [disabled]="!isTracking">
+                        <i class="fas fa-camera"></i>
+                        {{ isTracking ? 'Capture Photo' : 'Start tracking to capture' }}
+                    </button>
+                </div>
+            </m-card>
+
+            <m-card [class.disabled]="isAutoTracking">
+                <div class="card-header">
+                    <h3><i class="fas fa-cog"></i> Tracking Controls</h3>
+                    <div class="auto-toggle" (click)="toggleAutoStart()">
+                        <span>Auto-Start</span>
+                        <div class="toggle-switch" [class.active]="autoStartEnabled">
+                            <div class="toggle-knob"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <div class="form-group">
+                        <label>Activity Type</label>
+                        <select [(ngModel)]="selectedActivityType" [disabled]="isTracking">
+                            <option *ngFor="let t of activityTypes" [value]="t">{{ t }}</option>
+                        </select>
+                    </div>
+
+                    <div class="tracking-status-display">
+                        <div class="status-indicator" [class.active]="isTracking" [class.auto]="isAutoTracking"></div>
+                        <div class="status-text">
+                            <span class="status-main">{{ isTracking ? (isAutoTracking ? 'Auto-Tracking' : 'Manual
+                                Tracking') : 'Not Tracking' }}</span>
+                            <span class="status-sub" *ngIf="isTracking">{{ formatDuration(trackingDuration) }}
+                                elapsed</span>
+                        </div>
+                    </div>
+
+                    <div class="tracking-buttons">
+                        <button class="start-btn" (click)="startManualTracking()"
+                            [disabled]="isTracking || isAutoTracking">
+                            <i class="fas fa-play"></i> Start Manual
+                        </button>
+                        <button class="stop-btn" (click)="stopTracking()" [disabled]="!isTracking">
+                            <i class="fas fa-stop"></i> Stop & Log
+                        </button>
+                    </div>
+
+                    <div class="threshold-setting">
+                        <label>Utilization Threshold</label>
+                        <div class="threshold-display">
+                            <span>{{ utilizationThreshold }} minutes</span>
+                            <span class="threshold-note">({{ formatDuration(utilizationThreshold) }})</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tracking-notes">
+                    <p *ngIf="autoStartEnabled && !isTracking">
+                        <i class="fas fa-info-circle"></i>
+                        Auto-tracking will start when significant motion is detected
+                    </p>
+                    <p *ngIf="isAutoTracking" class="warning">
+                        <i class="fas fa-lock"></i>
+                        Manual logging is disabled during auto-tracking
+                    </p>
+                    <p *ngIf="thresholdExceeded" class="alert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Utilization threshold exceeded! Consider taking a break.
+                    </p>
+                </div>
+            </m-card>
+        </div>
+    </div>
+</m-container>
+<!-- wellness-sync-77u40q -->
