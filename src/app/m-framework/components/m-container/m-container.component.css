@@ -1,0 +1,13 @@
+.hero-background {
+    position: sticky;
+    top: 100;
+    height: 100vh;
+    z-index: 1;
+}
+
+.content-wrapper {
+    position: relative;
+    z-index: 2;
+    background: white; /* Cover the background as you scroll */
+}
+/* wellness-sync-jxoyhr */
