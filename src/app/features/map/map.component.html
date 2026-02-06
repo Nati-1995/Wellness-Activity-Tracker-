@@ -1,0 +1,176 @@
+<m-container>
+    <div class="map-page">
+        <div class="page-header">
+            <h1><i class="fas fa-map-marked-alt"></i> Facility Map</h1>
+            <p>Click on the map to add a facility. Click markers to update status.</p>
+        </div>
+
+        <m-aha *ngIf="showAlert" [type]="alertType">{{ alertMessage }}</m-aha>
+
+        <div class="search-bar">
+            <div class="search-controls">
+                <select [(ngModel)]="searchRadius" class="radius-select">
+                    <option [value]="1000">1 km</option>
+                    <option [value]="2000">2 km</option>
+                    <option [value]="5000">5 km</option>
+                    <option [value]="10000">10 km</option>
+                </select>
+                <button class="search-btn" (click)="searchNearby()" [disabled]="isSearching">
+                    <i class="fas" [class.fa-search]="!isSearching" [class.fa-spinner]="isSearching" [class.fa-spin]="isSearching"></i>
+                    {{ isSearching ? 'Searching...' : 'Search Nearby Facilities' }}
+                </button>
+                <button *ngIf="showSearchResults" class="clear-btn" (click)="clearSearch()">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+        </div>
+
+        <div *ngIf="showSearchResults" class="search-results">
+            <div class="search-results-header">
+                <h4><i class="fas fa-map-pin"></i> Nearby Results ({{ filteredSearchResults.length }})</h4>
+                <div class="filter-dropdown-wrapper">
+                    <div class="filter-dropdown" (click)="filterDropdownOpen = !filterDropdownOpen" [class.open]="filterDropdownOpen">
+                        <div class="filter-selected">
+                            <i [class]="activeFilterIcon"></i>
+                            <span>{{ activeFilterLabel }}</span>
+                            <i class="fas fa-chevron-down filter-arrow"></i>
+                        </div>
+                        <div class="filter-menu" *ngIf="filterDropdownOpen">
+                            <div class="filter-option" [class.active]="searchFilter === 'all'" (click)="setSearchFilter('all'); $event.stopPropagation()">
+                                <i class="fas fa-layer-group"></i>
+                                <span>All Types</span>
+                                <span class="filter-count">{{ searchResults.length }}</span>
+                            </div>
+                            <div *ngFor="let opt of filterOptions" class="filter-option"
+                                [class.active]="searchFilter === opt.key"
+                                (click)="setSearchFilter(opt.key); $event.stopPropagation()">
+                                <i [class]="opt.icon" [style.color]="opt.color"></i>
+                                <span>{{ opt.label }}</span>
+                                <span class="filter-count">{{ getFilterCount(opt.key) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="results-scroll" *ngIf="filteredSearchResults.length > 0">
+                <div *ngFor="let place of filteredSearchResults" class="result-card" (click)="addSearchResult(place)">
+                    <div class="result-icon"><i [class]="getPlaceIcon(place)"></i></div>
+                    <div class="result-info">
+                        <div class="result-name">{{ place.name }}</div>
+                        <div class="result-addr">{{ place.vicinity }}</div>
+                        <div class="result-type-tag">{{ getPlaceTypeLabel(place) }}</div>
+                    </div>
+                    <div class="result-rating" *ngIf="place.rating">{{ place.rating }} <i class="fas fa-star"></i></div>
+                    <button class="result-add"><i class="fas fa-plus"></i></button>
+                </div>
+            </div>
+            <div *ngIf="filteredSearchResults.length === 0" class="no-results">
+                <i class="fas fa-search"></i>
+                <p>No results for this category</p>
+            </div>
+        </div>
+
+        <div class="map-layout">
+            <div class="map-container">
+                <div id="cen-map" class="google-map"></div>
+                <button class="location-btn" (click)="centerOnCurrentLocation()" title="Center on my location">
+                    <i class="fas fa-crosshairs"></i>
+                </button>
+            </div>
+
+            <div class="sidebar">
+                <m-card>
+                    <h3>Map Legend</h3>
+                    <div class="legend-items">
+                        <div class="legend-item"><span class="legend-dot" style="background:#22c55e"></span><span>Available</span></div>
+                        <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span><span>Busy</span></div>
+                        <div class="legend-item"><span class="legend-dot" style="background:#ef4444"></span><span>Visited</span></div>
+                        <div class="legend-item"><span class="legend-dot" style="background:#9ca3af"></span><span>Ignored</span></div>
+                        <div class="legend-item"><span class="legend-dot" style="background:#4285F4"></span><span>Your Location</span></div>
+                        <div class="legend-item"><span class="legend-dot" style="background:#c41230"></span><span>Search Result</span></div>
+                    </div>
+                </m-card>
+
+                <m-card>
+                    <h3>My Facilities ({{ nearbyFacilities.length }})</h3>
+                    <div class="facilities-list">
+                        <div *ngFor="let f of nearbyFacilities" class="facility-item" (click)="selectFacility(f)">
+                            <span class="facility-dot" [style.background]="getStatusColor(f.status)"></span>
+                            <div class="facility-info">
+                                <div class="facility-name">{{ f.name }}</div>
+                                <div class="facility-meta">
+                                    <span class="facility-type">{{ f.type }}</span>
+                                    <span class="facility-distance">{{ getDistanceText(f) }}</span>
+                                </div>
+                            </div>
+                            <span class="facility-status" [style.color]="getStatusColor(f.status)">{{ f.status }}</span>
+                        </div>
+                        <div *ngIf="nearbyFacilities.length === 0" class="no-facilities">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <p>No facilities added yet</p>
+                            <small>Click on the map or search nearby</small>
+                        </div>
+                    </div>
+                </m-card>
+            </div>
+        </div>
+
+        <div *ngIf="showAddModal" class="modal-overlay" (click)="closeModals()">
+            <div class="modal-content" (click)="$event.stopPropagation()">
+                <div class="modal-header">
+                    <h2>Add New Facility</h2>
+                    <button class="close-btn" (click)="closeModals()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Facility Name</label>
+                        <input type="text" [(ngModel)]="newFacility.name" placeholder="Enter facility name">
+                    </div>
+                    <div class="form-group">
+                        <label>Facility Type</label>
+                        <select [(ngModel)]="newFacility.type">
+                            <option *ngFor="let t of facilityTypes" [value]="t">{{ t }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <div class="location-display">
+                            <i class="fas fa-map-pin"></i>
+                            <span>{{ newFacility.latitude?.toFixed(6) }}, {{ newFacility.longitude?.toFixed(6) }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-cancel" (click)="closeModals()">Cancel</button>
+                    <button class="btn-save" (click)="addFacility()">Add Facility</button>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="showStatusModal && selectedFacility" class="modal-overlay" (click)="closeModals()">
+            <div class="modal-content" (click)="$event.stopPropagation()">
+                <div class="modal-header">
+                    <h2>{{ selectedFacility.name }}</h2>
+                    <button class="close-btn" (click)="closeModals()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="facility-detail"><span class="detail-label">Type:</span><span class="detail-value">{{ selectedFacility.type }}</span></div>
+                    <div class="facility-detail"><span class="detail-label">Status:</span><span class="detail-value status-badge" [style.background]="getStatusColor(selectedFacility.status)">{{ selectedFacility.status }}</span></div>
+                    <div class="facility-detail"><span class="detail-label">Location:</span><span class="detail-value">{{ selectedFacility.latitude.toFixed(6) }}, {{ selectedFacility.longitude.toFixed(6) }}</span></div>
+                    <div class="status-section">
+                        <label>Update Status:</label>
+                        <div class="status-buttons">
+                            <button *ngFor="let s of statusOptions" class="status-btn" [style.background]="getStatusColor(s)" [class.active]="selectedFacility.status === s" (click)="updateStatus(s)">{{ s }}</button>
+                        </div>
+                        <p class="status-note"><i class="fas fa-info-circle"></i> "Visited" requires a matching activity record at this location.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-danger" (click)="deleteFacility()">Delete</button>
+                    <button class="btn-cancel" (click)="closeModals()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</m-container>
+<!-- wellness-sync-s4oo5n -->
