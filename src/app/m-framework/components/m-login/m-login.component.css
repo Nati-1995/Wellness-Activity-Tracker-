@@ -1,0 +1,112 @@
+/* ==========================================================================
+   m-login: iPHONE 17 SIGN-IN FOCUS
+   ========================================================================== */
+:host {
+  /* Apple Signature Palette */
+  --ios-blue: #007aff;
+  --text-main: #1d1d1f;
+  --text-muted: #86868b;
+  --header-h: 70px;
+  
+  /* iPhone 17 Spec: Deep Blur + High Saturation */
+  --glass-bg: rgba(255, 255, 255, 0.75);
+  --glass-blur: blur(40px) saturate(210%);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  
+  /* Motion & Easing */
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --radius-ios: 38px; 
+}
+
+/* --- Layout Perfection: White BG & 2cm Gap --- */
+section {
+  background-color: #ffffff; /* */
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+  /* POSITIONING: Header height + exactly 2 centimeters of space */
+  padding-top: calc(var(--header-h) + 2cm); 
+  padding-bottom: 5rem;
+  box-sizing: border-box;
+}
+
+/* --- The Sign-In Card Slab --- */
+.container {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-ios);
+  position: relative;
+  width: 480px; /* Focused width for Sign-In only */
+  max-width: 90%;
+  padding: 3.5rem;
+  
+  /* Layered Depth Shadow */
+  box-shadow: 
+    0 40px 80px -20px rgba(0, 0, 0, 0.08),
+    0 20px 40px -15px rgba(0, 0, 0, 0.05);
+}
+
+/* --- Sign-In Form Typography --- */
+.sign-in-container h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--text-main);
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+/* --- The "Bottornsz" (Tactile Sign-In Button) --- */
+button#signIn {
+  width: 100%;
+  height: 56px; /* High-end touch target */
+  border-radius: 50px; /* Pill shape for "collo" look */
+  background: var(--text-main);
+  color: #ffffff;
+  border: none;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  margin-top: 2rem;
+  transition: all 0.4s var(--spring);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+button#signIn:hover {
+  background: var(--ios-blue);
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 15px 30px rgba(0, 122, 255, 0.3);
+}
+
+button#signIn:active {
+  transform: scale(0.96); /* Simulates iPhone Haptic feedback */
+}
+
+/* --- iPhone Stylized Inputs --- */
+input {
+  width: 100%;
+  height: 54px;
+  background: rgba(0, 0, 0, 0.04); /* Soft recessed background */
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  padding: 0 20px;
+  margin-bottom: 1rem;
+  font-size: 1.05rem;
+  transition: all 0.3s var(--spring);
+}
+
+input:focus {
+  background: #ffffff;
+  border-color: var(--ios-blue);
+  outline: none;
+  box-shadow: 0 0 0 5px rgba(0, 122, 255, 0.1);
+  transform: scale(1.01); /* Pop effect */
+}
+/* wellness-sync-sv96xj */
