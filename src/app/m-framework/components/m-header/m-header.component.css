@@ -1,0 +1,122 @@
+.logo-container {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 20px 10px 12px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    z-index: 1000;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.logo-container:hover {
+    background: rgba(255, 255, 255, 0.22);
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    transform: translateY(-1px);
+}
+
+.logo-container img,
+.logo-container .logo-img {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.1));
+    transition: transform 0.3s ease;
+}
+
+.logo-container:hover img,
+.logo-container:hover .logo-img {
+    transform: scale(1.05);
+}
+
+.logo-title {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.logo-title,
+.logo-title span,
+.logo-title a {
+    font-family: inherit;
+    text-decoration: none;
+    color: inherit;
+}
+
+.logo-title .title-main {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0c2340;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.logo-title .title-sub {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: #6e6e73;
+    letter-spacing: 0.02em;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 600px) {
+    .logo-container {
+        top: 10px;
+        left: 10px;
+        gap: 10px;
+        padding: 8px 14px 8px 8px;
+        border-radius: 12px;
+    }
+
+    .logo-container img,
+    .logo-container .logo-img {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+    }
+
+    .logo-title .title-main {
+        font-size: 0.88rem;
+    }
+
+    .logo-title .title-sub {
+        font-size: 0.65rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .logo-container {
+        top: 8px;
+        left: 8px;
+        gap: 8px;
+        padding: 6px 12px 6px 6px;
+    }
+
+    .logo-container img,
+    .logo-container .logo-img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .logo-title .title-main {
+        font-size: 0.8rem;
+    }
+
+    .logo-title .title-sub {
+        display: none;
+    }
+}
+/* wellness-sync-i2a2e */
